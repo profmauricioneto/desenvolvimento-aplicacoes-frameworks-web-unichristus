@@ -13,7 +13,14 @@ const produtos = [
 ];
 let idAtual = 6;
 
+const middlewareLog = (req, res, next) => {
+    console.log(`[${new Date().toISOString()}] - ${req.method} - ${req.url}`);
+    next();
+}
+
+// middleware de conversão de json
 app.use(express.json());
+app.use(middlewareLog);
 
 // rota para adicionar um novo produto
 app.post('/api/produtos', (req, res) => {
@@ -42,6 +49,33 @@ app.get('/api/produtos/:id', (req, res) => {
         res.json(produto);
     }
 });
+
+// deletar um usuário pelo ID
+app.delete('/api/produtos/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const produtoIndice = produtos.findIndex((p) => p.id === id);
+    if (produtoIndice === -1) {
+        res.status(204).json({message: `Erro ao encontrar o produto de id = ${id}`});
+    }
+    produtos.splice(produtoIndice, 1);
+    res.json({message: "Elemento removido com sucesso."})
+});
+
+// atualizar um recurso
+app.put('/api/produtos/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+    const produto = produtos.find((p) => p.id === id);
+    if (!produto) {
+        res.status(204).json({message: `Produto com id = ${id} tem mas ta faltando!`});
+    }
+    const {nome, preco, descricao} = req.body;
+    console.log(nome, preco, descricao);
+    
+    produto.nome = nome || produto.nome;
+    produto.preco = preco || produto.preco;
+    produto.descricao = descricao || produto.descricao;
+    res.json({message: "Produto atualizado com sucesso!"}); 
+})
 
 app.get('/', (req, res) => {
     res.json(
